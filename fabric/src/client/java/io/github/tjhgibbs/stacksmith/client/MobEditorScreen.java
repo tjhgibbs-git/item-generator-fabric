@@ -172,7 +172,7 @@ public final class MobEditorScreen extends StacksmithScreen {
                 })),
                 "Start a blank " + Ids.brief(root.id()) + ": no name, gear, riders, stats or effects",
                 () -> {
-                    EntitySpec blank = new EntitySpec(root.id());
+                    EntitySpec blank = SCHEMA.applyInitial(new EntitySpec(root.id()));
                     if (onDone == null) {
                         Session.mob = blank;
                         minecraft.setScreenAndShow(new MobEditorScreen(parent));
@@ -238,6 +238,7 @@ public final class MobEditorScreen extends StacksmithScreen {
                             }
                         }
                         mob.id(id);
+                        SCHEMA.applyInitial(mob);
                         changed();
                         rebuild();
                     }
@@ -780,7 +781,7 @@ public final class MobEditorScreen extends StacksmithScreen {
             return box;
         }
 
-        /** Click for the next choice, shift-click for the previous; past the last is "default". */
+        /** Click for the next choice, shift-click for the previous; past the last is the unset label (e.g. "default"). */
         private Chip choiceChip(EntitySpec mob, EntitySchema.Field f) {
             List<String> labels = new ArrayList<>(f.values().keySet());
             Chip[] chip = new Chip[1];
@@ -794,13 +795,13 @@ public final class MobEditorScreen extends StacksmithScreen {
                 changed();
             }));
             chip[0].tip((f.about().isEmpty() ? "" : f.about() + "\n") + "Click for the next, shift-click for the previous: "
-                    + labels.stream().map(Ids::pretty).collect(java.util.stream.Collectors.joining(", ")));
+                    + labels.stream().map(Ids::pretty).collect(java.util.stream.Collectors.joining(", ")) + ", " + f.unsetLabel());
             return chip[0];
         }
 
         private String choiceText(EntitySpec mob, EntitySchema.Field f) {
             String l = f.choiceLabel(mob);
-            return l == null ? "default" : Ids.pretty(l);
+            return l == null ? f.unsetLabel() : Ids.pretty(l);
         }
 
         /** The 16 dye colours; clicking the chosen one again goes back to the default. */

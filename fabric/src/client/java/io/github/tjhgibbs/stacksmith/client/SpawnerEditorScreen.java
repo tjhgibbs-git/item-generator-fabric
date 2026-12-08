@@ -10,6 +10,7 @@ import io.github.tjhgibbs.stacksmith.client.ui.Theme;
 import io.github.tjhgibbs.stacksmith.core.Ids;
 import io.github.tjhgibbs.stacksmith.core.command.Commands;
 import io.github.tjhgibbs.stacksmith.core.entity.EntitySpec;
+import io.github.tjhgibbs.stacksmith.core.schema.EntitySchema;
 import io.github.tjhgibbs.stacksmith.core.entity.SpawnerSpec;
 import io.github.tjhgibbs.stacksmith.core.item.ItemSpec;
 import io.github.tjhgibbs.stacksmith.core.nbt.Nbt;
@@ -169,7 +170,7 @@ public final class SpawnerEditorScreen extends StacksmithScreen {
     }
 
     private void addMob() {
-        minecraft.setScreenAndShow(new MobEditorScreen(this, new EntitySpec("zombie"), result -> {
+        minecraft.setScreenAndShow(new MobEditorScreen(this, EntitySchema.bundled().applyInitial(new EntitySpec("zombie")), result -> {
             spawner.entries().add(new SpawnerSpec.Entry(result, 1).classicLight());
             Session.spawnerEntry = spawner.entries().size() - 1;
             changed();

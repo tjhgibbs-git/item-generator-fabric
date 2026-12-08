@@ -65,4 +65,24 @@ class EntitySchemaTest {
         EntitySchema.Field fuse = field("fuse");
         assertEquals(Nbt.s(40), fuse.number(40));
     }
+
+    @Test
+    void babyIsNoByDefaultAndCanBeLeftToTheVanillaRoll() {
+        EntitySchema.Field baby = field("is_baby");
+        EntitySpec z = schema.applyInitial(new EntitySpec("zombie"));
+        assertEquals(Nbt.b(0), z.data().get("IsBaby"), "a new zombie is explicitly not a baby");
+        assertEquals("no", baby.choiceLabel(z));
+        baby.set(z, baby.values().get("yes"));
+        assertEquals(Nbt.b(1), z.data().get("IsBaby"));
+        baby.set(z, null);
+        assertFalse(z.data().has("IsBaby"), "vanilla roll leaves the key out");
+        assertNull(baby.choiceLabel(z));
+        assertEquals("vanilla roll", baby.unsetLabel());
+        // Already-set (e.g. imported) values are kept.
+        baby.set(z, baby.values().get("yes"));
+        schema.applyInitial(z);
+        assertEquals(Nbt.b(1), z.data().get("IsBaby"));
+        assertEquals(Nbt.b(0), schema.applyInitial(new EntitySpec("piglin")).data().get("IsBaby"));
+        assertFalse(schema.applyInitial(new EntitySpec("cow")).data().has("IsBaby"));
+    }
 }

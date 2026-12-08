@@ -386,6 +386,79 @@ public class BridgeGameTests {
         h.succeed();
     }
 
+    /**
+     * The cage shows the mob from the start: every placement route leaves SpawnData in the block
+     * entity and in the update tag the client gets, and that tag alone builds the display mob.
+     */
+    @GameTest(structure = EMPTY_64, maxTicks = 20)
+    public void placedSpawnerShowsItsMobAtOnce(GameTestHelper h) {
+        HolderLookup.Provider reg = h.getLevel().registryAccess();
+        var server = h.getLevel().getServer();
+        var source = server.createCommandSourceStack().withSuppressedOutput();
+        SpawnerSpec spawner = new SpawnerSpec();
+        spawner.entries().add(new SpawnerSpec.Entry(io.github.tjhgibbs.stacksmith.core.schema.EntitySchema.bundled()
+                .applyInitial(zombie()), 1).classicLight());
+        spawner.entries().add(new SpawnerSpec.Entry(new EntitySpec("skeleton"), 2).classicLight());
+        List<String> problems = new ArrayList<>();
+        // 1: one /setblock (also what the self-running command block runs).
+        BlockPos a = h.absolutePos(new BlockPos(3, 2, 3));
+        server.getCommands().performPrefixedCommand(source, Commands.setSpawner(spawner, a.getX() + " " + a.getY() + " " + a.getZ(), Commands.Style.DEFAULT));
+        checkCage(h, a, "setblock", problems);
+        // 2: built in steps (setblock, then data merge from storage).
+        BlockPos b = h.absolutePos(new BlockPos(6, 2, 3));
+        List<String> steps = Commands.setSpawnerInSteps(spawner, b.getX() + " " + b.getY() + " " + b.getZ(), Commands.Style.DEFAULT, 150);
+        if (steps == null || steps.size() < 2) {
+            problems.add("steps: expected several steps, got " + steps);
+        } else {
+            for (String c : steps) {
+                server.getCommands().performPrefixedCommand(source, c);
+            }
+        }
+        checkCage(h, b, "steps", problems);
+        // 3: the spawner item, placed by a creative operator.
+        BlockPos c = h.absolutePos(new BlockPos(9, 2, 3));
+        McItems.Result item = McItems.toStack(Commands.spawnerItem(spawner, null), reg);
+        var player = h.makeMockServerPlayerInLevel();
+        player.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+        server.getPlayerList().op(new net.minecraft.server.players.NameAndId(player.getGameProfile()),
+                java.util.Optional.of(net.minecraft.server.permissions.LevelBasedPermissionSet.GAMEMASTER), java.util.Optional.empty());
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, item.stack());
+        var hit = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(c.below()), net.minecraft.core.Direction.UP, c.below(), false);
+        h.getLevel().setBlock(c.below(), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 3);
+        item.stack().useOn(new net.minecraft.world.item.context.UseOnContext(player, net.minecraft.world.InteractionHand.MAIN_HAND, hit));
+        checkCage(h, c, "item", problems);
+        if (!problems.isEmpty()) {
+            h.fail(String.join("\n  ", problems));
+            return;
+        }
+        h.succeed();
+    }
+
+    private static void checkCage(GameTestHelper h, BlockPos pos, String route, List<String> problems) {
+        HolderLookup.Provider reg = h.getLevel().registryAccess();
+        if (!(h.getLevel().getBlockEntity(pos) instanceof net.minecraft.world.level.block.entity.SpawnerBlockEntity be)) {
+            problems.add(route + ": no spawner placed");
+            return;
+        }
+        Nbt.Compound saved = McNbt.fromGame(be.saveWithoutMetadata(reg));
+        Nbt.Compound update = McNbt.fromGame(be.getUpdateTag(reg));
+        for (var t : List.of(java.util.Map.entry("saved", saved), java.util.Map.entry("update tag", update))) {
+            if (!(t.getValue().getCompound("SpawnData") instanceof Nbt.Compound sd) || !(sd.getCompound("entity") instanceof Nbt.Compound e) || !e.has("id")) {
+                problems.add(route + ": no SpawnData mob in the " + t.getKey() + ": " + Snbt.write(t.getValue()));
+            }
+        }
+        if (saved.getList("SpawnPotentials") == null || saved.getList("SpawnPotentials").size() != 2) {
+            problems.add(route + ": SpawnPotentials not kept: " + Snbt.write(saved));
+        }
+        // What the client does with the update packet: a fresh block entity loads the tag and renders.
+        var client = new net.minecraft.world.level.block.entity.SpawnerBlockEntity(pos, be.getBlockState());
+        client.setLevel(h.getLevel());
+        client.loadWithComponents(net.minecraft.world.level.storage.TagValueInput.create(net.minecraft.util.ProblemReporter.DISCARDING, reg, be.getUpdateTag(reg)));
+        if (client.getSpawner().getOrCreateDisplayEntity(h.getLevel(), pos) == null) {
+            problems.add(route + ": the update tag builds no display mob: " + Snbt.write(update));
+        }
+    }
+
     /** A spawner too long for one chat command, saved in steps over an existing one, reads back whole. */
     @GameTest(structure = EMPTY_64, maxTicks = 20)
     public void spawnerSavedInStepsReplacesTheOldOne(GameTestHelper h) {

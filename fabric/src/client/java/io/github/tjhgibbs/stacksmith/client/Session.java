@@ -10,7 +10,7 @@ public final class Session {
     public static io.github.tjhgibbs.stacksmith.core.container.ChestSpec chest = new io.github.tjhgibbs.stacksmith.core.container.ChestSpec();
     public static ChestIndex.Entry chestLink;
     public static ItemSpec item = new ItemSpec("diamond_sword");
-    public static EntitySpec mob = new EntitySpec("zombie");
+    public static EntitySpec mob = io.github.tjhgibbs.stacksmith.core.schema.EntitySchema.bundled().applyInitial(new EntitySpec("zombie"));
     public static SpawnerSpec spawner = new SpawnerSpec();
     public static int spawnerEntry;
     /** The spawner block the Spawner tab saves back to, or null when it isn't tied to one. */

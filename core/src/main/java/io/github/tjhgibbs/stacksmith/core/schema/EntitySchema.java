@@ -36,9 +36,12 @@ public final class EntitySchema {
     /**
      * One field. {@code path} is the key split at dots; {@code on} is what a bool writes;
      * {@code numberType} is byte/short/int/float; {@code values} maps choice labels to saved values.
+     * {@code initial} (may be null) is written when a new mob of a listed type is started;
+     * {@code unsetLabel} is what a choice shows when the key is left out.
      */
     public record Field(String name, String label, List<String> path, Editor editor, String about, Nbt on, String numberType,
-                        double min, double max, Map<String, Nbt> values, String registry, Set<String> mobs) {
+                        double min, double max, Map<String, Nbt> values, String registry, Set<String> mobs,
+                        Nbt initial, String unsetLabel) {
         public boolean appliesTo(String entityId) {
             return mobs.contains(Ids.full(entityId));
         }
@@ -176,7 +179,8 @@ public final class EntitySchema {
             schema.fields.add(new Field(e.getKey(), c.getString("label", Ids.pretty(e.getKey())), List.of(key.split("\\.")), editor,
                     c.getString("about", ""), c.has("on") ? c.get("on") : Nbt.b(1), c.getString("type", "int"),
                     c.getDouble("min", Double.NEGATIVE_INFINITY), c.getDouble("max", Double.POSITIVE_INFINITY),
-                    values, c.getString("registry", null), mobs));
+                    values, c.getString("registry", null), mobs,
+                    c.has("initial") ? c.get("initial") : null, c.getString("unset", "default")));
         }
         return schema;
     }
@@ -189,6 +193,19 @@ public final class EntitySchema {
             out.addAll(Arrays.asList(s.value().split("\\s*,\\s*")));
         }
         return out;
+    }
+
+    /**
+     * Writes each field's {@code initial} value that this mob type has and doesn't set yet. Called
+     * when a mob is started or its type is changed, never on imported data.
+     */
+    public EntitySpec applyInitial(EntitySpec mob) {
+        for (Field f : fieldsFor(mob.id())) {
+            if (f.initial() != null && f.get(mob) == null) {
+                f.set(mob, f.initial().copy());
+            }
+        }
+        return mob;
     }
 
     public List<Field> all() {

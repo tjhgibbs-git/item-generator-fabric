@@ -17,6 +17,8 @@
 #             dye: one of the 16 dye colours, saved as a byte 0-15
 #             id: an id from "registry", with suggestions
 #   about     tooltip
+#   initial   written when a new mob of a listed type is started (not on imported mobs)
+#   unset     for choice: what is shown when the key is left out (default "default")
 #   for       mob ids (minecraft: may be left out) and $sets
 
 sets:
@@ -29,9 +31,11 @@ fields:
   is_baby:
     label: Baby
     key: IsBaby
-    editor: bool
-    on: 1b
-    about: A baby. Small, and for zombies fast.
+    editor: choice
+    values: {no: 0b, yes: 1b}
+    initial: 0b
+    unset: vanilla roll
+    about: "No (the default for a new mob) and Yes are saved. Vanilla roll leaves the key out: spawners and /summon then roll a baby (about 5% for zombies, 20% for piglins), but only when the mob has no other data set."
     for: [$zombies, piglin, zombified_piglin]
   age:
     label: Baby
