@@ -19,7 +19,7 @@ jobs:
         run: ./gradlew :core:test -PcoreOnly --stacktrace
 
   mod:
-    # Full mod: compiles against Minecraft 26.3 and runs the server GameTests.
+    # Full mod: compiles against Minecraft 26.4 and runs the server GameTests.
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

@@ -1,4 +1,4 @@
-# Stacksmith: an in-game item, mob and spawner editor for Fabric (Minecraft 26.3)
+# Stacksmith: an in-game item, mob and spawner editor for Fabric (Minecraft 26.4)
 
 Everything [MCStacker](https://mcstacker.net) does for items and spawners, as a screen inside
 the game: edit any data component with a form (or as one readable outline), import items you
@@ -17,7 +17,7 @@ See [Server setup](docs/SERVERS.md).
 | Part | State |
 |---|---|
 | `core/`: SNBT, outline format, item/mob/spawner model, commands, import, text codes, text editor model, component schema | JUnit tests green (`./gradlew :core:test -PcoreOnly`) |
-| `fabric/`: bridges, screens, delivery, GameTests | Builds on 26.3 / Fabric API 0.165.0; the 8 server GameTests pass (items, SNBT, schema defaults, mob data, every mob-specific field, spawners by `/setblock` and saved in steps). Every screen has been used in a live client. See [docs/HANDOFF.md](docs/HANDOFF.md). |
+| `fabric/`: bridges, screens, delivery, GameTests | Builds on 26.4 / Fabric API 0.169.2; the 8 server GameTests pass (items, SNBT, schema defaults, mob data, every mob-specific field, spawners by `/setblock` and saved in steps). Every screen has been used in a live client. See [docs/HANDOFF.md](docs/HANDOFF.md). |
 
 ## Using it
 

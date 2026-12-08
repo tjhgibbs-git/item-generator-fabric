@@ -554,9 +554,9 @@ public final class MobEditorScreen extends StacksmithScreen {
             add.setY(cy);
             remove.setX(x + 84);
             remove.setY(cy);
-            remove.visible = rows.size() > 1;
+            remove.setVisible(rows.size() > 1);
             for (Chip c : rows) {
-                c.visible = rows.size() > 1;
+                c.setVisible(rows.size() > 1);
             }
             return cy - y + 14;
         }
@@ -809,7 +809,7 @@ public final class MobEditorScreen extends StacksmithScreen {
             for (int i = 0; i < EntitySchema.DYES.size(); i++) {
                 String name = EntitySchema.DYES.get(i);
                 Nbt value = f.values().get(name);
-                int rgb = net.minecraft.world.item.DyeColor.byId(i).getTextureDiffuseColor() & 0xFFFFFF;
+                int rgb = net.minecraft.util.CommonColors.TEXTURE_TINT_COLORS.pick(net.minecraft.world.item.DyeColor.byId(i)) & 0xFFFFFF;
                 out.add(body(new Swatch(rgb, Ids.pretty(name), 9, () -> value.equals(f.get(mob)), () -> {
                     f.set(mob, value.equals(f.get(mob)) ? null : value);
                     changed();

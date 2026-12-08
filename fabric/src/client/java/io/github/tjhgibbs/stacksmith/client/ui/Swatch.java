@@ -40,11 +40,13 @@ public final class Swatch extends AbstractButton {
     }
 
     @Override
-    protected void extractContents(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+    protected void extractContents(GuiGraphicsExtractor g) {
+        int mouseX = g.mouseX(), mouseY = g.mouseY();
+        float partialTick = g.partialTicks();
         int x = getX(), y = getY(), s = getWidth();
         g.fill(x, y, x + s, y + getHeight(), 0xFF000000 | rgb);
         boolean sel = selected.getAsBoolean();
-        g.outline(x, y, s, getHeight(), sel ? 0xFFFFFFFF : isHoveredOrFocused() ? 0xFFB0B0B0 : 0xFF000000);
+        g.outline(x, y, s, getHeight(), sel ? 0xFFFFFFFF : isHighlighted() ? 0xFFB0B0B0 : 0xFF000000);
         if (sel) {
             g.outline(x + 1, y + 1, s - 2, getHeight() - 2, 0xFF000000);
         }

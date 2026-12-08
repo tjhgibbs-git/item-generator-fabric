@@ -783,9 +783,11 @@ public final class SpawnerWorldScreen extends StacksmithScreen implements Stacks
         @Override public void onPress(InputWithModifiers input) { action.run(); }
 
         @Override
-        protected void extractContents(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+        protected void extractContents(GuiGraphicsExtractor g) {
+        int mouseX = g.mouseX(), mouseY = g.mouseY();
+        float partialTick = g.partialTicks();
             int x = getX(), y = getY(), w = getWidth(), h = getHeight();
-            boolean hot = isHoveredOrFocused() && active;
+            boolean hot = isHighlighted() && active;
             g.fill(x, y, x + w, y + h, hot ? 0xFF2A333C : 0xFF1C232A);
             g.outline(x, y, w, h, hot ? 0xFF56636F : Theme.BORDER);
             painter.paint(g, x, y, w, h, hot);

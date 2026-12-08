@@ -426,7 +426,7 @@ public final class SpawnerEditorScreen extends StacksmithScreen {
         starChip(name != null ? "★" : "☆ Star", name != null ? 16 : 64, name != null ? Theme.ACCENT : Theme.TEXT);
         star.active = !spawner.entries().isEmpty();
         star.tip(name != null ? "In Recent… → ★ Starred. Click twice to unstar." : "Keep this spawner in Recent… → ★ Starred, with a nickname, to load it again any time");
-        nickname.visible = name != null;
+        nickname.setVisible(name != null);
         if (!java.util.Objects.equals(name, starName) && !nickname.isFocused()) {
             nickname.setValue(name == null ? "" : name);
             nickname.moveCursorToStart(false);
@@ -677,7 +677,7 @@ public final class SpawnerEditorScreen extends StacksmithScreen {
         label(g, font.plainSubstrByWidth("Spawner", reset.getX() - midX() - 4), midX() + 1, TOP + 2);
         scopeBar(g);
         int rx = rightX(), rw = rightW();
-        if (!nickname.visible) {
+        if (!nickname.isVisible()) {
             label(g, "Preview", rx + 1, TOP + 2);
         } else if (nickname.isFocused() || nickname.isHovered()) {
             // Shows the nickname can be edited.

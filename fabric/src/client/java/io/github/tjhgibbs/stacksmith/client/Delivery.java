@@ -44,7 +44,9 @@ public final class Delivery {
      */
     public static boolean canUse(String command) {
         Minecraft mc = Minecraft.getInstance();
-        return mc.getConnection() != null && mc.getConnection().getCommands().getRoot().getChild(command) != null;
+        return mc.getConnection() != null && mc.getConnection().commandSuggestions()
+                .parse("", mc.getConnection().getSuggestionsProvider())
+                .parseResults().getContext().getRootNode().getChild(command) != null;
     }
 
     /** Puts the stack in the selected hotbar slot if empty, else the first empty slot. */

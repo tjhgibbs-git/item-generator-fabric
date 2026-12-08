@@ -2,7 +2,7 @@
 
 Build with `./gradlew build`. Install `fabric/build/libs/stacksmith-0.1.0.jar` in the
 client's `mods/` folder and, optionally, in the Fabric server's `mods/` folder.
-Both need Minecraft 26.3, Java 25, Fabric Loader and Fabric API as declared by the mod.
+Both need Minecraft 26.4, Java 25, Fabric Loader and Fabric API as declared by the mod.
 There is one artifact for both sides; Paper/Bukkit plugins are outside this implementation.
 
 ## Installation modes

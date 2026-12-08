@@ -140,7 +140,9 @@ public final class CodeArea extends AbstractWidget {
     // ---- drawing ------------------------------------------------------------------------------
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor g) {
+        int mouseX = g.mouseX(), mouseY = g.mouseY();
+        float partialTick = g.partialTicks();
         int x = getX(), y = getY(), w = getWidth(), h = getHeight();
         g.fill(x, y, x + w, y + h, 0xFF0D1114);
         int gw = gutterWidth();

@@ -98,16 +98,18 @@ public final class Chip extends AbstractButton {
     }
 
     @Override
-    protected void extractContents(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+    protected void extractContents(GuiGraphicsExtractor g) {
+        int mouseX = g.mouseX(), mouseY = g.mouseY();
+        float partialTick = g.partialTicks();
         int x = getX(), y = getY(), w = getWidth(), h = getHeight();
         boolean sel = selected.getAsBoolean();
-        int bg = !active ? 0x30000000 : sel ? 0xFF2E4A66 : isHoveredOrFocused() ? 0xFF2A333C : 0xFF1C232A;
+        int bg = !active ? 0x30000000 : sel ? 0xFF2E4A66 : isHighlighted() ? 0xFF2A333C : 0xFF1C232A;
         if (primary != 0 && active) {
-            bg = isHoveredOrFocused() ? lighter(primary) : primary;
+            bg = isHighlighted() ? lighter(primary) : primary;
         }
         g.fill(x, y, x + w, y + h, bg);
         g.outline(x, y, w, h, primary != 0 && active ? lighter(lighter(primary))
-                : sel ? 0xFF5C8DBF : isHoveredOrFocused() && active ? 0xFF56636F : Theme.BORDER);
+                : sel ? 0xFF5C8DBF : isHighlighted() && active ? 0xFF56636F : Theme.BORDER);
         if (accent != 0) {
             g.fill(x + 1, y + 1, x + 3, y + h - 1, accent);
         }

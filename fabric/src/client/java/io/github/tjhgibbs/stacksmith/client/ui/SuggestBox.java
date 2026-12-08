@@ -202,7 +202,7 @@ public final class SuggestBox extends EditBox {
     /** Draws the open dropdown, if any. Call last in the screen's render. */
     public static void extractOverlay(GuiGraphicsExtractor g, int mouseX, int mouseY) {
         SuggestBox b = open;
-        if (b == null || !b.isFocused() || !b.visible || b.matches.isEmpty()) {
+        if (b == null || !b.isFocused() || !b.isVisible() || b.matches.isEmpty()) {
             return;
         }
         g.nextStratum();

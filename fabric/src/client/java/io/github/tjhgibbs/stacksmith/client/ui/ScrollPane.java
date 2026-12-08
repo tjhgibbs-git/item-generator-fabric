@@ -101,7 +101,7 @@ public final class ScrollPane {
             int rh = r.layout(x, top, iw);
             placed.add(new int[]{top, rh});
             for (AbstractWidget wd : r.widgets()) {
-                wd.visible = wd.getY() + wd.getHeight() > y && wd.getY() < y + h;
+                wd.setVisible(wd.getY() + wd.getHeight() > y && wd.getY() < y + h);
             }
             cy += rh;
         }
@@ -174,8 +174,8 @@ public final class ScrollPane {
         List<AbstractWidget> hidden = new ArrayList<>();
         for (Row r : rows) {
             for (AbstractWidget wd : r.widgets()) {
-                if (wd.visible) {
-                    wd.visible = false;
+                if (wd.isVisible()) {
+                    wd.setVisible(false);
                     hidden.add(wd);
                 }
             }
@@ -183,7 +183,7 @@ public final class ScrollPane {
         try {
             return click.getAsBoolean();
         } finally {
-            hidden.forEach(wd -> wd.visible = true);
+            hidden.forEach(wd -> wd.setVisible(true));
         }
     }
 
@@ -200,8 +200,8 @@ public final class ScrollPane {
             Row r = rows.get(i);
             r.extract(g, x, p[0], iw, p[1], mouseX, mouseY);
             for (AbstractWidget wd : r.widgets()) {
-                if (wd.visible) {
-                    wd.extractRenderState(g, mouseX, mouseY, partialTick);
+                if (wd.isVisible()) {
+                    wd.extractRenderState(g);
                 }
             }
         }
