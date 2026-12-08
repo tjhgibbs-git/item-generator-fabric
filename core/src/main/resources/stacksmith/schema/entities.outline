@@ -1,4 +1,4 @@
-# Stacksmith mob fields, written for Minecraft 26.3.
+# Stacksmith mob fields, written for Minecraft 26.3, updated for 26.4.
 #
 # Fields that only some mobs have (baby, slime size, villager profession...). The mob editor
 # shows the ones whose "for" list has the mob being edited, in this order. Like
@@ -21,7 +21,7 @@
 
 sets:
   ageable: [armadillo, bee, camel, cat, chicken, cow, donkey, fox, goat, happy_ghast, hoglin, horse, llama, mooshroom, mule, ocelot, panda, pig, polar_bear, rabbit, sheep, skeleton_horse, sniffer, strider, trader_llama, turtle, villager, wolf, zombie_horse, dolphin, squid, glow_squid]
-  zombies: [zombie, husk, drowned, zombie_villager]
+  zombies: [zombie, husk, drowned, zombie_villager, frostbite]
   villagers: [villager, zombie_villager]
 
 fields:

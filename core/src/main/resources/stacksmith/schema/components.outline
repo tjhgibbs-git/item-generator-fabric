@@ -1,4 +1,4 @@
-# Stacksmith component schema, written for Minecraft 26.3.
+# Stacksmith component schema, written for Minecraft 26.3, updated for 26.4.
 #
 # This file only makes editing nicer: it picks a form for each component, groups them, and
 # gives a starting value when one is added. The list of components itself comes from the
@@ -408,6 +408,12 @@ components:
     registry: minecraft:sound_event
     about: Sound when the item breaks.
     default: minecraft:entity.item.break
+  dispense_behavior:
+    group: behaviour
+    editor: id
+    registry: minecraft:dispense_behavior
+    about: What a dispenser does with the item (shears shear, bone meal grows, potions are thrown...).
+    default: minecraft:shears
   intangible_projectile:
     group: behaviour
     editor: unit
