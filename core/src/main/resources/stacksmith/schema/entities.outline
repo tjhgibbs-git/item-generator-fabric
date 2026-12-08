@@ -261,6 +261,42 @@ fields:
     editor: bool
     on: 1b
     for: [$zombies]
+  in_water_time:
+    label: Time underwater
+    key: InWaterTime
+    editor: number
+    type: int
+    min: 0
+    max: 600
+    about: Ticks spent with its head underwater; at 600 it starts turning into a drowned (a husk into a zombie). Counts only while underwater, and resets when it surfaces.
+    for: [zombie, husk, frostbite]
+  drowned_conversion:
+    label: Drowning: ticks left
+    key: DrownedConversionTime
+    editor: number
+    type: int
+    min: 0
+    max: 300
+    about: Already turning into a drowned (a husk into a zombie); converts after this many ticks (vanilla starts at 300). Only counts down underwater; stops if it surfaces.
+    for: [zombie, husk, frostbite]
+  freezing_time:
+    label: Time in powder snow
+    key: FreezingTime
+    editor: number
+    type: int
+    min: 0
+    max: 140
+    about: Ticks spent in powder snow; at 140 it starts turning into a frostbite. Counts only while in powder snow, and resets when it leaves.
+    for: [zombie, husk]
+  frostbite_conversion:
+    label: Freezing: ticks left
+    key: FrostbiteConversionTime
+    editor: number
+    type: int
+    min: 0
+    max: 300
+    about: Already turning into a frostbite; converts after this many ticks (vanilla starts at 300). Only counts down in powder snow; stops if it leaves.
+    for: [zombie, husk]
   zombification_immune:
     label: Safe in overworld
     key: IsImmuneToZombification

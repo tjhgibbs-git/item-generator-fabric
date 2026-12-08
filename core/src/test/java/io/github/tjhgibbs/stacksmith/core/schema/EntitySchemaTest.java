@@ -19,7 +19,7 @@ class EntitySchemaTest {
     void bundledFileLoadsAndSetsExpand() {
         assertTrue(schema.all().size() > 30);
         List<String> zombie = schema.fieldsFor("zombie").stream().map(EntitySchema.Field::name).toList();
-        assertEquals(List.of("is_baby", "can_break_doors"), zombie);
+        assertEquals(List.of("is_baby", "can_break_doors", "in_water_time", "drowned_conversion", "freezing_time", "frostbite_conversion"), zombie);
         List<String> cow = schema.fieldsFor("minecraft:cow").stream().map(EntitySchema.Field::name).toList();
         assertTrue(cow.containsAll(List.of("age", "age_locked", "cow_variant")), cow.toString());
         assertTrue(schema.fieldsFor("stone").isEmpty());

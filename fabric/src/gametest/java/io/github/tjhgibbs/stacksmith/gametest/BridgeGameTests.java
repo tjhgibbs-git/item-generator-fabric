@@ -541,8 +541,24 @@ public class BridgeGameTests {
                     wrong.add(f.name() + " on " + id + ": didn't load");
                     continue;
                 }
+                // Zombies only save InWaterTime / FreezingTime while underwater / in powder snow.
+                BlockPos at = h.absolutePos(new BlockPos(1, 2, 1));
+                boolean water = f.path().getLast().equals("InWaterTime");
+                if (water) {
+                    h.getLevel().setBlock(at, net.minecraft.world.level.block.Blocks.WATER.defaultBlockState(), 2);
+                    h.getLevel().setBlock(at.above(), net.minecraft.world.level.block.Blocks.WATER.defaultBlockState(), 2);
+                    e.setPos(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
+                    e.baseTick();
+                }
+                if (f.path().getLast().equals("FreezingTime")) {
+                    e.setIsInPowderSnow(true);
+                }
                 var out = net.minecraft.world.level.storage.TagValueOutput.createWithContext(net.minecraft.util.ProblemReporter.DISCARDING, reg);
                 e.saveWithoutId(out);
+                if (water) {
+                    h.getLevel().setBlock(at, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+                    h.getLevel().setBlock(at.above(), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+                }
                 EntitySpec back = new EntitySpec(id, McNbt.fromGame(out.buildResult()));
                 Nbt got = f.get(back);
                 boolean same = got != null && (got.equals(value)
