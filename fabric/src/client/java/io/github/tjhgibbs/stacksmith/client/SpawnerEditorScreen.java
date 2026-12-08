@@ -529,7 +529,7 @@ public final class SpawnerEditorScreen extends StacksmithScreen {
     }
 
     private void giveCommandBlock() {
-        String setblock = Commands.setSpawner(spawner, "~ ~ ~", style());
+        String setblock = Commands.spawnerRelayCommand(spawner, style());
         ItemSpec cb = Commands.commandBlockItem(setblock, TextMarkup.toComponent("&d" + spawnerLabel() + " spawner (place to build)", true));
         McItems.Result r = McItems.toStack(cb, Delivery.registries());
         if (r.ok() && Delivery.isCreative()) {
@@ -646,7 +646,7 @@ public final class SpawnerEditorScreen extends StacksmithScreen {
         boolean creative = Delivery.isCreative();
         boolean valid = spawner.problems().isEmpty();
         getSpawner.active = creative && valid;
-        getCommandBlock.active = creative && valid && command.length() <= Commands.COMMAND_BLOCK_LIMIT;
+        getCommandBlock.active = creative && valid && Commands.spawnerRelayCommand(spawner, style()).length() <= Commands.COMMAND_BLOCK_LIMIT;
         // A sample position as long as real ones get, to see whether it needs steps or can't be sent.
         List<String> steps = Commands.setSpawnerInSteps(spawner, "-30000000 -64 -30000000", style(), Commands.CHAT_LIMIT);
         placeHere.active = valid && (group != null

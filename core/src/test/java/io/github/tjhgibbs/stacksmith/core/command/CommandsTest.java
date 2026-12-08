@@ -41,6 +41,18 @@ class CommandsTest {
     }
 
     @Test
+    void spawnerCommandBlockRelaysThroughAFreshCommandBlock() throws SnbtException {
+        SpawnerSpec s = zombieSpawner();
+        String relay = Commands.spawnerRelayCommand(s, Commands.Style.DEFAULT);
+        assertTrue(relay.startsWith("setblock ~ ~ ~ command_block{"), relay);
+        assertTrue(relay.endsWith(" destroy"), "replace would keep the old, spent command block: " + relay);
+        String inner = relay.substring("setblock ~ ~ ~ command_block".length(), relay.length() - " destroy".length());
+        Nbt.Compound tag = (Nbt.Compound) io.github.tjhgibbs.stacksmith.core.nbt.Snbt.parse(inner);
+        assertEquals(Nbt.bool(true), tag.get("auto"));
+        assertEquals(Commands.setSpawner(s, "~ ~ ~", Commands.Style.DEFAULT), tag.getString("Command", null));
+    }
+
+    @Test
     void selfRunningCommandBlockUnwraps() throws SnbtException {
         SpawnerSpec s = zombieSpawner();
         ItemSpec cb = Commands.commandBlockItem(Commands.setSpawner(s, "~ ~ ~", Commands.Style.DEFAULT), Nbt.str("Zombie spawner"));

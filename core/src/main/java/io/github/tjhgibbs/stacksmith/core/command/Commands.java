@@ -156,6 +156,27 @@ public final class Commands {
     }
 
     /**
+     * The command a "place to build" command block runs for {@code spawner}: it replaces itself
+     * with a second auto command block, and that one sets the spawner a tick later.
+     *
+     * <p>Why two steps: a block placed by hand is predicted by the client until the server
+     * confirms it. A single auto command block turns into the spawner before that confirmation,
+     * so the client still holds its predicted command block when the spawner's data arrives,
+     * drops that data (wrong block entity type), then swaps in an empty spawner. The cage stays
+     * empty until the first spawn, and never fills while spawner_blocks_work is off. A block
+     * set by a command isn't predicted, so the second command block's spawner arrives whole.
+     */
+    public static String spawnerRelayCommand(SpawnerSpec spawner, Style style) {
+        Nbt.Compound relay = new Nbt.Compound()
+                .put("Command", setSpawner(spawner, "~ ~ ~", style))
+                .put("auto", Nbt.bool(true))
+                .put("TrackOutput", Nbt.bool(false));
+        // destroy: "replace" with an identical block keeps the old command block (which has already
+        // run) and never runs the new command; destroy places a fresh one, which runs a tick later.
+        return "setblock ~ ~ ~ " + (style.brief() ? "command_block" : "minecraft:command_block") + Snbt.write(relay) + " destroy";
+    }
+
+    /**
      * A command block item that runs {@code command} by itself the moment it is placed
      * ({@code auto}: always active, no redstone). With a command that {@code setblock}s at
      * {@code ~ ~ ~}, the block replaces itself with the result.
